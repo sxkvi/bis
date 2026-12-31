@@ -1,0 +1,41 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'unsafe-inline'">
+<title>Bis</title><meta property="og:title" content="On t'envoie des sons"><meta property="og:description" content="Touche pour les écouter."><meta property="og:image" content="https://sxkvi.github.io/bis/apercu.png"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="style.css">
+<style>
+ol{list-style:none;margin:2rem 0 0;padding:0}li{border-top:1px solid #ffffff24}
+.son{display:flex;align-items:center;gap:1rem;min-height:64px;padding:.7rem 0;box-sizing:border-box;color:#fff;text-decoration:none}
+a:focus-visible{outline:3px solid #ff8e97;outline-offset:3px;border-radius:8px}
+.son b,.son small{display:block;overflow-wrap:anywhere}.son small{color:#ffffffb0}
+.son::before{content:"";flex:none;width:0;height:0;border:9px solid transparent;border-left:15px solid #fff;border-right:0}
+.bis{display:inline-block;margin-top:1.2rem;padding:.85rem 1.6rem;border-radius:99px;background:#fff;color:#21070b;font-weight:600;text-decoration:none}
+</style>
+<main><h1 id="nom"></h1><p id="note"></p><div id="ouvrir" hidden><a class="bis" id="bis"></a><p id="besoin"></p></div><ol id="sons"></ol></main>
+<script>
+// Tout est dans l'adresse, après le # : rien n'est envoyé à cette page. Même format que Bis/Shared.swift.
+const fr = navigator.language.startsWith("fr"), T = fr
+  ? { un: ' son, à écouter sur TikTok', n: ' sons, à écouter sur TikTok', ouvrir: 'Ouvrir dans Bis', besoin: 'Il faut avoir Bis sur cet iPhone.', faux: 'Ce lien est incomplet', note: "Demande à la personne qui te l'a envoyé de le copier de nouveau en entier.", sans: 'Son sans titre', son: 'Écoute ça', ecoute: 'À écouter sur TikTok', mix: n => n + ' veut mélanger vos sons', mixe: 'Ses sons et les tiens, un sur deux, dans une même playlist. Voici les siens.', faire: 'Faire le mélange' }
+  : { un: ' sound to play on TikTok', n: ' sounds to play on TikTok', ouvrir: 'Open in Bis', besoin: 'You need Bis on this iPhone.', faux: 'This link is incomplete', note: 'Ask the person who sent it to copy the whole link again.', sans: 'Untitled sound', son: 'Listen to this', ecoute: 'Plays on TikTok', mix: n => n + ' wants to blend sounds with you', mixe: 'Their sounds and yours, taking turns in one playlist. Here are theirs.', faire: 'Make the blend' }
+const $ = id => document.getElementById(id), code = location.hash.slice(1), number = s => typeof s === 'string' && /^[0-9]{5,25}$/.test(s), text = (s, n) => typeof s === 'string' ? s.trim().slice(0, n) : ''
+document.documentElement.lang = fr ? 'fr' : 'en'; addEventListener('hashchange', () => location.reload())
+async function read() {
+  if (!code || code.length > 12000 || /[^A-Za-z0-9_-]/.test(code)) throw 0
+  const small = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
+  const list = JSON.parse(await new Response(new Blob([small]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())
+  const sounds = list.i.filter(x => number(x.s)).slice(0, 30), name = text(list.n, 60)
+  if (!name || !sounds.length) throw 0
+  return { name, sounds, kind: list.k }
+}
+// Un lien vers TikTok plutôt que son lecteur : sur téléphone, il refuse de jouer dans une page et demande d'ouvrir l'app.
+function row(x) {
+  const li = document.createElement('li'), link = document.createElement('a'), words = document.createElement('span'), title = document.createElement('b'), by = document.createElement('small')
+  title.textContent = text(x.t, 60) || T.sans; by.textContent = text(x.a, 40); words.append(title, by)
+  link.className = 'son'; link.rel = 'noopener'; link.href = number(x.v) ? 'https://www.tiktok.com/@/video/' + x.v : 'https://www.tiktok.com/music/-' + x.s
+  link.append(words); li.append(link)
+  return li
+}
+read().then(({ name, sounds, kind }) => {
+  $('nom').textContent = document.title = kind === 'm' ? T.mix(name) : kind === 's' ? T.son : name
+  $('note').textContent = kind === 'm' ? T.mixe : kind === 's' ? T.ecoute : sounds.length + (sounds.length > 1 ? T.n : T.un); $('sons').append(...sounds.map(row))
+  if (/iPhone/.test(navigator.userAgent)) { $('bis').textContent = kind === 'm' ? T.faire : T.ouvrir; $('bis').href = 'bisloop://playlist?d=' + code; $('besoin').textContent = T.besoin; $('ouvrir').hidden = false }
+}).catch(() => { $('nom').textContent = T.faux; $('note').textContent = T.note })
+</script></html>

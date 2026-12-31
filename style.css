@@ -1,0 +1,5 @@
+@font-face{font-family:Bricolage;src:url(Bricolage-Bold.ttf)}
+body{margin:0;background:#21070b;color:#fff;font:17px/1.55 -apple-system,system-ui,sans-serif}
+main{max-width:38rem;margin:auto;padding:3rem 1.25rem 5rem}
+h1{font:700 2.4rem/1.1 Bricolage,sans-serif;margin:0 0 1rem}h2{font:700 1.4rem/1.2 Bricolage,sans-serif;margin:2.2rem 0 .4rem}
+p{margin:.5rem 0;color:#ffffffd0}a{color:#ff8e97}hr{border:0;border-top:1px solid #ffffff30;margin:3.5rem 0}
