@@ -9,12 +9,12 @@ a:focus-visible{outline:3px solid #ff8e97;outline-offset:3px;border-radius:8px}
 .son::before{content:"";flex:none;width:0;height:0;border:9px solid transparent;border-left:15px solid #fff;border-right:0}
 .bis{display:inline-block;margin-top:1.2rem;padding:.85rem 1.6rem;border-radius:99px;background:#fff;color:#21070b;font-weight:600;text-decoration:none}
 </style>
-<main><h1 id="nom"></h1><p id="note"></p><div id="ouvrir" hidden><a class="bis" id="bis"></a><p id="besoin"></p></div><ol id="sons"></ol></main>
+<main><h1 id="nom"></h1><p id="note"></p><div id="ouvrir" hidden><a class="bis" id="bis"></a><p id="besoin"></p></div><a class="bis" id="exemple" hidden></a><ol id="sons"></ol></main>
 <script>
 // Tout est dans l'adresse, après le # : rien n'est envoyé à cette page. Même format que Bis/Shared.swift.
 const fr = navigator.language.startsWith("fr"), T = fr
-  ? { un: ' son, à écouter sur TikTok', n: ' sons, à écouter sur TikTok', ouvrir: 'Ouvrir dans Bis', besoin: 'Il faut avoir Bis sur cet iPhone.', faux: 'Ce lien est incomplet', note: "Demande à la personne qui te l'a envoyé de le copier de nouveau en entier.", sans: 'Son sans titre', son: 'Écoute ça', ecoute: 'À écouter sur TikTok', mix: n => n + ' veut mélanger vos sons', mixe: 'Ses sons et les tiens, un sur deux, dans une même playlist. Voici les siens.', faire: 'Faire le mélange' }
-  : { un: ' sound to play on TikTok', n: ' sounds to play on TikTok', ouvrir: 'Open in Bis', besoin: 'You need Bis on this iPhone.', faux: 'This link is incomplete', note: 'Ask the person who sent it to copy the whole link again.', sans: 'Untitled sound', son: 'Listen to this', ecoute: 'Plays on TikTok', mix: n => n + ' wants to blend sounds with you', mixe: 'Their sounds and yours, taking turns in one playlist. Here are theirs.', faire: 'Make the blend' }
+  ? { un: ' son, à écouter sur TikTok', n: ' sons, à écouter sur TikTok', ouvrir: 'Ouvrir dans Bis', besoin: 'Il faut avoir Bis sur cet iPhone.', faux: 'Ce lien est incomplet', note: "Demande à la personne qui te l'a envoyé de le copier de nouveau en entier.", sans: 'Son sans titre', son: 'Écoute ça', ecoute: 'À écouter sur TikTok', mix: n => n + ' veut mélanger vos sons', mixe: 'Ses sons et les tiens, un sur deux, dans une même playlist. Voici les siens.', faire: 'Faire le mélange', bis: 'Garde les sons TikTok que tu aimes et fais-les tourner en boucle. Les sons et les playlists qu\'on t\'envoie depuis l\'app s\'ouvrent ici.', exemple: 'Voir un exemple' }
+  : { un: ' sound to play on TikTok', n: ' sounds to play on TikTok', ouvrir: 'Open in Bis', besoin: 'You need Bis on this iPhone.', faux: 'This link is incomplete', note: 'Ask the person who sent it to copy the whole link again.', sans: 'Untitled sound', son: 'Listen to this', ecoute: 'Plays on TikTok', mix: n => n + ' wants to blend sounds with you', mixe: 'Their sounds and yours, taking turns in one playlist. Here are theirs.', faire: 'Make the blend', bis: 'Keep the TikTok sounds you love and play them on loop. Sounds and playlists sent from the app open here.', exemple: 'See an example' }
 const $ = id => document.getElementById(id), code = location.hash.slice(1), number = s => typeof s === 'string' && /^[0-9]{5,25}$/.test(s), text = (s, n) => typeof s === 'string' ? s.trim().slice(0, n) : ''
 document.documentElement.lang = fr ? 'fr' : 'en'; addEventListener('hashchange', () => location.reload())
 async function read() {
@@ -33,7 +33,11 @@ function row(x) {
   link.append(words); li.append(link)
   return li
 }
-read().then(({ name, sounds, kind }) => {
+// L'adresse seule, sans rien à ouvrir : on dit ce qu'est Bis.
+if (!code) {
+  $('nom').textContent = 'Bis'; $('note').textContent = T.bis; $('exemple').textContent = T.exemple; $('exemple').hidden = false
+  $('exemple').href = '#RZHPTgIxEIdfpdmD0YTDtJ12ptxQ8GIMCaCJMR4WKNK4f8juAhLiA_kcvpgF1-XUZL7MN7_OHJMi6SfPoal8LeZpqOufb18nvSQk_ddjUkdIFkBqQJSMbJm0g8h3f4QAGIxTllkx6hNpIpn6bCUG-7TysZDGwsznG1-Ju9Ackq9eKzYonXaMANqSNmSpE6NyBg0zSbYWHctWPCzFS7kVj6FYiuuJz8PnTTthkWb54uLWygAplmC10xSjYec2yEqBIW0RZMTcus_S2ywtPlrleDbqhJakdAygYivGbla2E8aoYBANgVakCV0r3Hux8lkmQiGycudPb7loyrmv2gHvoTrTyi8vyS1aImPj1pV2hPH73SCLWoGLN2Cn4lHMf_L7yWjwMBqK8dOsNU_X23p9EFdilTabdBPybR3idt6-fgE'
+} else read().then(({ name, sounds, kind }) => {
   $('nom').textContent = document.title = kind === 'm' ? T.mix(name) : kind === 's' ? T.son : name
   $('note').textContent = kind === 'm' ? T.mixe : kind === 's' ? T.ecoute : sounds.length + (sounds.length > 1 ? T.n : T.un); $('sons').append(...sounds.map(row))
   if (/iPhone/.test(navigator.userAgent)) { $('bis').textContent = kind === 'm' ? T.faire : T.ouvrir; $('bis').href = 'bisloop://playlist?d=' + code; $('besoin').textContent = T.besoin; $('ouvrir').hidden = false }
